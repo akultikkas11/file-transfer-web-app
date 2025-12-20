@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Button from '../components/Button';
 import {io} from 'socket.io-client';
+import socket from '../socket/socket';
 
-let socket;
+// let socket;
 
 const Receiver = () => {
   const [joinedRoom, setJoinedRoom] = useState(false);
@@ -15,7 +16,7 @@ const Receiver = () => {
 
   //Connect to the server...
   useEffect(()=>{
-    socket = io('http://localhost:3000');
+    // socket = io('http://localhost:3000');
 
     socket.on("both_connected", ()=>{
       setJoinedRoom(true);

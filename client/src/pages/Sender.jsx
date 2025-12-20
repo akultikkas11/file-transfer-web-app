@@ -4,8 +4,10 @@ import RoomCard from '../components/RoomCard';
 import Button from '../components/Button';
 import {io} from 'socket.io-client';
 
+import socket from '../socket/socket';
+
 const Sender = () => {
-  const socket = useRef(null);
+  // const socket = useRef(null);
 
   const [roomID, setRoomID] = useState("");
   const [disable, setDisable] = useState(true); //'Activate Room' button will only be active if a roomID has been generated...
@@ -18,15 +20,15 @@ const Sender = () => {
 
   //---------------------Connection with Server---------------------------------
   useEffect(()=>{
-    socket.current = io("http://localhost:3000");
+    // socket.current = io("http://localhost:3000");
 
     //Sender changes the UI once the room is created.
-    socket.current.on('room_created', ()=>{
+    socket.on('room_created', ()=>{
       setWaitMsg("Waiting for the receiver to join...");
     });
 
     //When receiver is joined..
-    socket.current.on("both_connected", ()=>{
+    socket.on("both_connected", ()=>{
       setReceiverJoined(true);
       setWaitMsg(false);
     });
@@ -49,7 +51,8 @@ const Sender = () => {
 
   //---------------------------Activate Room------------------------------------
   const registerRoom = ()=>{
-    socket.current.emit('register_room', roomID);
+    // socket.current.emit('register_room', roomID);
+    socket.emit('register_room', roomID);
   }
   //----------------------------------------------------------------------------
 
@@ -58,7 +61,8 @@ const Sender = () => {
     if (!file) return alert("No file selected!");
 
     // Step 1. Send metadata first
-    socket.current.emit("file-meta", {
+    // socket.current.emit("file-meta", {
+    socket.emit("file-meta", {
       roomID,
       name: file.name,
       size: file.size,
@@ -66,7 +70,8 @@ const Sender = () => {
     });
 
     // Step 2. Once receiver is ready, send the chunks
-    socket.current.once("ready-for-chunks", () => {
+    // socket.current.once("ready-for-chunks", () => {
+    socket.once("ready-for-chunks", () => {
       const CHUNK_SIZE = 64 * 1024; // 64 KB
       let offset = 0;
       const reader = new FileReader();
@@ -83,14 +88,16 @@ const Sender = () => {
         }
 
         const chunk = new Uint8Array(e.target.result);
-        socket.current.emit("file-chunk", chunk);
+        // socket.current.emit("file-chunk", chunk);
+        socket.emit("file-chunk", chunk);
         offset += chunk.byteLength;
         setProgress(Math.round((offset / file.size) * 100));
 
         if (offset < file.size) {
           readNextChunk();
         } else {
-          socket.current.emit("file-end", { roomID });
+          // socket.current.emit("file-end", { roomID });
+          socket.emit("file-end", { roomID });
           console.log("✅ File completely sent.");
         }
       };
