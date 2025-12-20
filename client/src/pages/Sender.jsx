@@ -17,13 +17,27 @@ const Sender = () => {
   const fileInputRef = useRef(null);
   const [progress, setProgress] = useState(0); // To track upload progress
 
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [connectionMsg, setConnectionMsg] = useState("Connecting to server....");
 
   //---------------------Connection with Server---------------------------------
   useEffect(()=>{
     // socket.current = io("http://localhost:3000");
 
+    socket.on("connect", ()=>{
+      setIsConnecting(false);
+      setConnectionMsg("");
+    })
+
+    socket.on("connect_error", () => {
+      setIsConnecting(true);
+      setConnectionMsg("Server is waking up...");
+    });
+
     //Sender changes the UI once the room is created.
     socket.on('room_created', ()=>{
+      setIsConnecting(false);
+      setConnectionMsg("");
       setWaitMsg("Waiting for the receiver to join...");
     });
 
@@ -52,6 +66,9 @@ const Sender = () => {
   //---------------------------Activate Room------------------------------------
   const registerRoom = ()=>{
     // socket.current.emit('register_room', roomID);
+    setIsConnecting(true);
+    setConnectionMsg("Connecting to server, please wait...")
+
     socket.emit('register_room', roomID);
   }
   //----------------------------------------------------------------------------
@@ -188,7 +205,15 @@ const Sender = () => {
               onClick={registerRoom}
               >Activate Room</Button>
 
-            </div> 
+            </div>
+
+            <div>
+              {isConnecting && (
+                <p className="text-sm text-gray-600 mt-4 animate-pulse">
+                  {connectionMsg}
+                </p>
+              )}
+            </div>
           </>
         }
 
